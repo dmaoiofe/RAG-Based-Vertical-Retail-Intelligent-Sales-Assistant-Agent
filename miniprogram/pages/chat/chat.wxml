@@ -1,0 +1,91 @@
+<!-- 聊天页面 WXML -->
+<view class="chat-page">
+
+  <!-- 顶部标题栏 -->
+  <view class="chat-header">
+    <view class="header-avatar">🏪</view>
+    <view class="header-info">
+      <text class="header-name">温馨墙布 · 金牌导购</text>
+      <text class="header-status">24小时在线 | 15年老店</text>
+    </view>
+  </view>
+
+  <!-- 快捷能力标签 -->
+  <scroll-view class="capability-bar" scroll-x="true">
+    <view class="tag" bindtap="sendQuick" data-msg="墙布和墙纸有什么区别？">🔍 材质对比</view>
+    <view class="tag" bindtap="sendQuick" data-msg="无缝墙布包工包料，100平米大概多少钱？">💰 在线报价</view>
+    <view class="tag" bindtap="sendQuick" data-msg="家里有孕妇，推荐什么墙布？">🌿 环保推荐</view>
+    <view class="tag" bindtap="sendQuick" data-msg="墙布施工后多久能入住？">🔧 施工指南</view>
+  </scroll-view>
+
+  <!-- 消息列表 -->
+  <scroll-view
+    class="messages"
+    scroll-y="true"
+    scroll-into-view="{{scrollToView}}"
+    scroll-with-animation="true"
+  >
+    <view id="msg-{{index}}" class="message {{item.role}}"
+          wx:for="{{messageList}}" wx:key="index">
+
+      <!-- 头像 -->
+      <view class="bubble-avatar">
+        <text wx:if="{{item.role === 'user'}}">👤</text>
+        <text wx:else>🏪</text>
+      </view>
+
+      <view class="bubble-wrapper">
+        <!-- 意图标签 -->
+        <view class="intent-tag" wx:if="{{item.intentLabel && item.role === 'agent'}}">
+          🤖 {{item.intentLabel}}
+        </view>
+
+        <!-- 消息气泡 -->
+        <view class="bubble">{{item.content}}</view>
+
+        <!-- 报价卡片 -->
+        <view class="quote-card"
+              wx:if="{{item.quote && item.quote.total_cost}}">
+          <view class="quote-row">📋 <text class="bold">{{item.quote.wallpaper_type}}</text></view>
+          <view class="quote-row">📐 房间面积：{{item.quote.room_area}}㎡（实际用量 {{item.quote.actual_area}}㎡）</view>
+          <view class="quote-row">🧱 材料费：¥{{item.quote.material_cost}}</view>
+          <view class="quote-row">👷 人工费：¥{{item.quote.labor_cost}}</view>
+          <view class="quote-row">🔧 辅料费：¥{{item.quote.auxiliary_cost}}</view>
+          <view class="quote-total">💰 预估总费用：约 ¥{{item.quote.total_cost}}</view>
+          <view class="quote-note">*实际以师傅上门测量后报价为准</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 正在输入提示 -->
+    <view class="message agent" wx:if="{{isLoading}}">
+      <view class="bubble-avatar">🏪</view>
+      <view class="bubble typing">
+        <text class="dot">●</text>
+        <text class="dot">●</text>
+        <text class="dot">●</text>
+      </view>
+    </view>
+
+    <view id="msg-bottom"></view>
+  </scroll-view>
+
+  <!-- 底部输入区 -->
+  <view class="input-area">
+    <input
+      class="input-box"
+      type="text"
+      value="{{inputValue}}"
+      placeholder="输入您的问题..."
+      confirm-type="send"
+      bindinput="onInput"
+      bindconfirm="sendMessage"
+      disabled="{{isLoading}}"
+    />
+    <button class="send-btn" bindtap="sendMessage"
+            disabled="{{isLoading || inputValue === ''}}">
+      <text wx:if="{{!isLoading}}">➤</text>
+      <text wx:else>⏳</text>
+    </button>
+  </view>
+</view>
